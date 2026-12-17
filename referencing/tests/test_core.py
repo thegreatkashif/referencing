@@ -739,6 +739,14 @@ class TestResolver:
             resolver.lookup(ref)
         assert e.value == exceptions.Unresolvable(ref=ref)
 
+    @pytest.mark.parametrize("prefix", ["#%2F", "urn:example#%2f"])
+    def test_lookup_encoded_pointer_prefix(self, prefix):
+        resource = Resource.opaque({"foo": {"%2F": 12}})
+        registry = Registry().with_resource("urn:example", resource)
+        resolver = registry.resolver(base_uri="urn:example")
+        resolved = resolver.lookup(prefix + "foo%2F%252F")
+        assert resolved.contents == 12
+
     def test_lookup_non_existent_pointer(self):
         resource = Resource.opaque({"foo": {}})
         resolver = Registry({"http://example.com/1": resource}).resolver()

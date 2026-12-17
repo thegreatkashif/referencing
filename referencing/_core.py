@@ -680,6 +680,11 @@ class Resolver(Generic[D]):
         except exceptions.Unretrievable as error:
             raise exceptions.Unresolvable(ref=ref) from error
 
+        # Decode only the leading slash for dispatch. Resource.pointer
+        # already unquotes the remaining segments, so %252F stays %2F.
+        if fragment.startswith(("%2F", "%2f")):
+            fragment = "/" + fragment[3:]
+
         if fragment.startswith("/"):
             resolver = self._evolve(registry=retrieved.registry, base_uri=uri)
             return retrieved.value.pointer(pointer=fragment, resolver=resolver)
